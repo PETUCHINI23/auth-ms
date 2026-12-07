@@ -1,0 +1,42 @@
+// Prisma schema - Auth MicroService (MongoDB)
+// Para aplicar cambios en Mongo: `npx prisma db push`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+model User {
+  id       String @id @default(auto()) @map("_id") @db.ObjectId
+  name     String
+  email    String @unique
+  password String
+
+  // ---- Columnas nuevas ----
+  // Rol del usuario: los ADMIN pueden crear eventos y cambiar estados de órdenes
+  role        Role      @default(USER)
+  // Teléfono de contacto (opcional, se edita desde el perfil)
+  phone       String?
+  // URL de la foto de perfil (opcional)
+  avatarUrl   String?
+  // Permite desactivar una cuenta sin borrarla (soft delete)
+  isActive    Boolean   @default(true)
+  // Última vez que el usuario inició sesión
+  lastLoginAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([role])
+  //Nombre de la coleccion en Mongo
+  @@map("users")
+}
